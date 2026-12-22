@@ -1,0 +1,12 @@
+{
+  "name": "finbin",
+  "version": "1.0.0",
+  "private": false,
+  "description": "FinBin (دنگ‌حساب) - ابزار ساده برای ثبت و تسویه خرج‌های مشترک بین چند نفر",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" },
+  "keywords": ["expense-splitter", "shared-expenses", "persian", "rtl", "express"],
+  "license": "MIT",
+  "dependencies": { "express": "^4.22.3" }
+}

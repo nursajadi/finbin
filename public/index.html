@@ -1,0 +1,1292 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>FinBin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0B0C10;
+    --shell:#16181D;
+    --card:#1D2026;
+    --card-2:#22252C;
+    --line:#2B2E35;
+    --ink:#F2F2F0;
+    --ink-soft:#8A8D96;
+    --ink-faint:#5B5E66;
+    --credit:#3ED597;
+    --credit-bg:rgba(62,213,151,0.10);
+    --debit:#F2506B;
+    --debit-bg:rgba(242,80,107,0.10);
+    --accent:#62d5a1;
+    --brand-bg:#62d5a1bd;
+    --brand-text:#0B0C10;
+    --btn-primary:#62d5a1bd;
+    --btn-primary-ink:#0B0C10;
+  }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; height:100%; height:100dvh; overflow:hidden; }
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:'Vazirmatn', Tahoma, 'Segoe UI', sans-serif;
+    line-height:1.6;
+  }
+  #app{ max-width:460px; height:100%; height:100dvh; margin:0 auto; padding:12px 10px; display:flex; flex-direction:column; }
+  .shell{
+    background:var(--shell); border-radius:24px; padding:16px 14px 14px;
+    display:flex; flex-direction:column; height:100%; position:relative; overflow:hidden;
+    border:1px solid var(--line);
+  }
+
+  .top-bar {
+    display: flex !important; flex-direction: column !important;
+    justify-content: center !important; align-items: center !important;
+    width: 100%; margin-bottom: 14px; flex-shrink: 0;
+  }
+  .brand-badge{
+    padding: 4px 16px; font-size: 2rem; color: #62d5a1bd;
+    font-weight: 900; letter-spacing: 0.04em; display: inline-flex;
+    align-items: center; justify-content: center; line-height: 1.6;
+  }
+  .admin-indicator {
+    font-size: 0.7rem; color: #9fe9c6be; font-weight: 250; margin-top: -15px;
+  }
+
+  .people-btn {
+    background: transparent; color: #62d5a1bd; border: 1.5px solid #62d5a1bd;
+    border-radius: 25px; padding: 10px 18px; font-size: 0.9rem; font-weight: 800;
+    cursor: pointer; font-family: inherit; width: auto !important; white-space: nowrap;
+    transition: all 0.2s ease; display: inline-flex; align-items: center; justify-content: center;
+    margin: 0 !important; margin-inline-start: auto;
+  }
+  .people-btn:hover { background: rgba(98, 213, 161, 0.08); opacity: 0.9; }
+
+  .month-nav{
+    display:flex; align-items:center; justify-content:space-between;
+    background:var(--card); border-radius:99px; padding:4px 10px; margin-bottom:10px; flex-shrink:0;
+  }
+  .month-nav button{
+    background:none; border:none; color:var(--ink-soft); font-size:1.1rem; cursor:pointer;
+    padding:4px 10px; font-family:inherit;
+  }
+  .month-nav .label{ font-weight:700; font-size:0.88rem; }
+
+  .tab-switch{ display:flex; background:var(--card); border-radius:99px; padding:3px; margin-bottom:12px; flex-shrink:0; }
+  .tab-switch button{
+    flex:1; border:none; background:none; color:var(--ink-soft); font-family:inherit;
+    font-size:0.82rem; font-weight:600; padding:7px 6px; border-radius:999px; cursor:pointer;
+  }
+  .tab-switch button.active{ background:var(--card-2); color:var(--ink); }
+
+  .scroll-content{ flex:1; overflow-y:auto; padding-right:2px; margin-bottom:12px; min-height:0; }
+  .banner{ background:var(--card); border-radius:10px; padding:10px 14px; font-size:0.8rem; color:var(--ink-soft); margin-bottom:12px; }
+  .empty-note{ color:var(--ink-soft); font-size:0.85rem; padding:24px 4px; text-align:center; }
+
+  .exp-card{
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    padding: 12px 14px; margin-bottom: 10px; display: flex; justify-content: space-between;
+    align-items: flex-start; gap: 12px;
+  }
+  .exp-right{ text-align:right; flex: 1; }
+  .exp-title{ font-weight:800; font-size:0.95rem; color: #fff; margin-bottom: 3px; }
+  .exp-meta{ color:var(--ink-soft); font-size:0.76rem; }
+  .exp-date{ color:var(--ink-faint); font-size:0.72rem; margin-top:6px; }
+
+  .exp-left{ text-align:left; direction:ltr; display: flex; flex-direction: column; align-items: stretch; min-width: 140px; gap: 6px; }
+  .exp-amount-box {
+    background: var(--card-2); border: 1px solid var(--line); color: var(--ink);
+    border-radius: 6px; padding: 5px 8px; font-size: 0.88rem; font-weight: 800;
+    text-align: center; direction: ltr; font-variant-numeric: tabular-nums; user-select: none;
+  }
+
+  .exp-actions{ display: flex; gap: 6px; width: 100%; direction: rtl; }
+  .exp-btn{
+    background: transparent; border: 1px solid var(--line); color: var(--ink-soft);
+    border-radius: 6px; padding: 4px 10px; font-size: 0.72rem; font-family: inherit;
+    font-weight: 600; cursor: pointer; transition: all 0.2s ease; flex: 1; text-align: center;
+  }
+  .exp-btn:hover{ border-color: var(--ink-soft); color: var(--ink); }
+  .exp-btn.delete:hover{ border-color: var(--debit); color: var(--debit); }
+
+  .bal-item {
+    margin-bottom: 10px; border-radius: 14px; border: 1px solid var(--line) !important;
+    background: var(--card) !important; overflow: hidden; transition: border-color 0.2s;
+  }
+  .bal-head { display: flex; justify-content: space-between; align-items: center; padding: 13px 14px; cursor: pointer; }
+  .bal-name { font-weight: 400; font-size: 0.92rem; color: #FFFFFF !important; display: flex; align-items: center; gap: 8px; }
+  .bal-chevron { color: var(--ink-faint); font-size: 0.7rem; transition: transform 0.15s; }
+  .bal-chevron.open { transform: rotate(180deg); }
+
+  .bal-amount { font-weight: 800; font-variant-numeric: tabular-nums; direction: ltr; font-size: 0.92rem; }
+  .bal-amount.pos { color: var(--credit); }
+  .bal-amount.neg { color: var(--debit); }
+  .bal-amount.zero { color: var(--ink-soft) !important; font-weight: 300; font-size: 0.85rem; }
+
+  .bal-detail{ padding:0 12px 12px; }
+  .bal-detail-label{ color:var(--ink-soft); font-size:0.72rem; margin-bottom:6px; }
+  .detail-line{
+    display:flex; justify-content:space-between; align-items:center;
+    padding:8px 10px; border-radius:8px; margin-bottom:5px; font-size:0.8rem; gap:8px;
+    transition: all 0.2s ease;
+  }
+  .detail-line:last-child{ margin-bottom:0; }
+  .detail-line.credit{ background:var(--credit-bg); }
+  .detail-line.debit{ background:var(--debit-bg); }
+  
+  .detail-line{ flex-wrap: wrap; }
+  .detail-line.paid{ background: rgba(255, 255, 255, 0.02) !important; }
+  .detail-line.paid .detail-line-right, .detail-line.paid .amt{ opacity: 0.42; }
+  .detail-line.paid .who, .detail-line.paid .amt, .detail-line.paid .desc-badge{ text-decoration: line-through; text-decoration-thickness: 1.5px; }
+  .detail-note{
+    flex: 0 0 100%; font-size: 0.6rem; color: var(--ink-soft); opacity: 0.75;
+    padding-top: 5px; margin-top: 1px; border-top: 1px dashed var(--line);
+    overflow-wrap: anywhere;
+  }
+  .detail-note .by{ opacity: 0.7; margin-right: 6px; }
+  .detail-line-right { display:flex; align-items:center; gap:6px; flex:1; flex-wrap:wrap; }
+  
+  .desc-badge {
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--ink-soft);
+    border: 1px solid var(--line);
+    font-size: 0.68rem;
+    padding: 1px 6px;
+    border-radius: 4px;
+    max-width: 140px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .badge-carried {
+    background: rgba(242, 80, 107, 0.15); color: var(--debit); border: 1px solid rgba(242, 80, 107, 0.3);
+    font-size: 0.62rem; font-weight: 500; padding: 1px 6px; border-radius: 4px; white-space: nowrap; line-height: 1.4;
+  }
+  .detail-line.credit .badge-carried {
+    background: rgba(62, 213, 151, 0.15); color: var(--credit); border-color: rgba(62, 213, 151, 0.3);
+  }
+
+  .detail-line .amt{
+    font-weight:700; font-variant-numeric:tabular-nums; direction:ltr; cursor:pointer; user-select:none;
+  }
+  .detail-line.credit .amt{ color:var(--credit); }
+  .detail-line.debit .amt{ color:var(--debit); }
+
+  .bottom-actions{
+    display: flex !important; justify-content: space-between !important; align-items: center !important;
+    width: 100% !important; box-sizing: border-box; flex-shrink: 0; padding-top: 8px;
+  }
+  .fab{
+    background:var(--btn-primary); color:var(--btn-primary-ink); border:none; border-radius:25px;
+    padding:12px 20px; font-size:0.9rem; font-weight:800; cursor:pointer; font-family:inherit; width: auto !important;
+    white-space: nowrap; transition: opacity 0.2s; margin: 0 !important;
+  }
+  .fab:hover{ opacity:0.9; }
+
+  .modal-overlay{ position:fixed; inset:0; background:rgba(5,5,8,0.75); display:flex; align-items:center; justify-content:center; padding:16px; z-index:100; backdrop-filter:blur(3px); }
+  .modal-box{ background:var(--shell); border-radius:18px; padding:18px; max-width:410px; width:100%; max-height:88vh; max-height:88dvh; overflow-y:auto; border:1px solid var(--line); }
+  .modal-head{ display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; }
+  .modal-head h2{ font-size:0.95rem; margin:0; }
+  .modal-close{ background:none; border:none; font-size:1.4rem; color:var(--ink-soft); cursor:pointer; line-height:1; }
+
+  .person-row{
+    background:var(--card); border-radius:12px; padding:10px 12px; margin-bottom:8px;
+    font-size:0.85rem; border:1px solid var(--line); display:flex; flex-direction:column; gap:8px;
+  }
+  .person-row-main{ display:flex; justify-content:space-between; align-items:center; gap:8px; width:100%; }
+  .person-info { display:flex; flex-direction:column; gap:2px; flex:1; overflow:hidden; }
+  .person-name { font-weight:700; font-size:0.88rem; color:var(--ink); }
+  .person-card { font-size:0.75rem; color:var(--accent); font-family:monospace; direction:ltr; text-align:right; }
+  .person-actions { display:flex; align-items:center; gap:5px; flex-shrink:0; }
+
+  .icon-btn {
+    background: var(--card-2); border: 1px solid var(--line); color: var(--ink-soft);
+    border-radius: 8px; width: 32px; height: 32px; display: inline-flex; align-items: center;
+    justify-content: center; cursor: pointer; transition: all 0.2s ease; padding: 0;
+  }
+  .icon-btn svg { width: 15px; height: 15px; fill: currentColor; }
+  .icon-btn:hover { border-color: var(--ink-soft); color: var(--ink); background: rgba(255,255,255,0.04); }
+  .icon-btn.copy:hover { color: var(--accent); border-color: var(--accent); background: rgba(98,213,161,0.08); }
+  .icon-btn.copy.copied { background: var(--accent); color: #0B0C10; border-color: var(--accent); }
+  .icon-btn.copy:disabled { opacity: 0.25; cursor: not-allowed; border-color: transparent; }
+  .icon-btn.edit:hover { color: #60A5FA; border-color: #60A5FA; background: rgba(96,165,250,0.08); }
+  .icon-btn.delete:hover { color: var(--debit); border-color: var(--debit); background: rgba(242,80,107,0.08); }
+
+  .person-edit-form { border-top: 1px dashed var(--line); padding-top: 8px; display: flex; flex-direction: column; gap: 6px; }
+  .person-edit-form .btn-group { display: flex; gap: 6px; }
+
+  .add-person-container{ display:flex; flex-direction:column; gap:8px; margin-bottom:14px; background:var(--card); border:1px solid var(--line); border-radius:10px; padding:10px; }
+  .add-person-container .field-row { display:flex; gap:6px; }
+  
+  .pill-btn{
+    background:var(--btn-primary); color:var(--btn-primary-ink); border:none; border-radius:8px;
+    padding:8px 14px; font-size:0.8rem; font-weight:700; cursor:pointer; font-family:inherit; white-space:nowrap;
+  }
+  .pill-btn.secondary { background: var(--card-2); color: var(--ink-soft); border: 1px solid var(--line); }
+  .pill-btn.secondary:hover { color: var(--ink); border-color: var(--ink-soft); }
+
+  input, select{
+    font-family:inherit; font-size:0.85rem; color:var(--ink);
+    background:var(--card); border:1px solid var(--line); border-radius:8px;
+    padding:8px 10px; width:100%;
+  }
+  input:focus, select:focus{ outline:1px solid var(--accent); border-color:var(--accent); }
+  label{ font-size:0.75rem; color:var(--ink-soft); display:block; margin-bottom:4px; font-weight:600; }
+  .field{ margin-bottom:8px; margin-top: 11px;}
+  .field-row{ display:flex; gap:8px; }
+  .field-row .field{ flex:1; margin-bottom:0; }
+
+  .participants-container{
+    max-height:140px; overflow-y:auto; border:1px solid var(--line); border-radius:8px;
+    background:var(--card); padding:4px; display:flex; flex-direction:column; gap:4px;
+  }
+  .participant-item{
+    display:flex; align-items:center; gap:8px; padding:6px 8px; border-radius:6px;
+    cursor:pointer; font-size:0.82rem; user-select:none;
+  }
+  .participant-item:hover{ background:var(--card-2); }
+  .participant-item input{ width:auto; cursor:pointer; accent-color:var(--accent); }
+  .participants-actions{ margin-top:10px; display:flex; gap:12px; flex-wrap:wrap; }
+  .participants-actions a{ font-size:0.72rem; color:var(--accent); cursor:pointer; user-select:none; }
+  .participants-actions a:hover{ opacity:0.8; }
+
+  button.primary{
+    background:var(--btn-primary); color:var(--btn-primary-ink); border:none;
+    border-radius:10px; padding:11px 16px; font-size:0.88rem; font-weight:800;
+    cursor:pointer; font-family:inherit; width:100%; margin-top:8px;
+  }
+
+  .identity-list{ display:flex; flex-direction:column; gap:6px; max-height:50vh; overflow-y:auto; }
+  .identity-btn{
+    background:var(--card); border:1px solid var(--line); color:var(--ink); border-radius:10px;
+    padding:11px 12px; font-size:0.9rem; font-family:inherit; cursor:pointer; text-align:right;
+  }
+  .identity-btn:hover, .identity-btn.current{ border-color:var(--accent); }
+  .settle-info{ font-size:0.8rem; color:var(--ink-soft); margin-bottom:4px; line-height:1.9; }
+  .settle-info b{ color:var(--ink); }
+  .settle-actions{ display:flex; justify-content:flex-end; align-items:center; gap:6px; margin-top:12px; }
+  .settle-actions button{
+    width:auto; margin:0; padding:6px 12px; font-size:0.74rem; font-weight:700; border-radius:8px;
+    font-family:inherit; cursor:pointer; white-space:nowrap;
+  }
+  .settle-actions .s-ok{ background:var(--btn-primary); color:var(--btn-primary-ink); border:none; }
+  .settle-actions .s-cancel{ background:transparent; color:var(--debit); border:1px solid var(--debit); }
+
+  .shamsi-input-box{
+    cursor:pointer; background:var(--card); border:1px solid var(--line); border-radius:8px;
+    padding:8px 10px; font-size:0.85rem; text-align:center; color:var(--ink); user-select:none;
+  }
+  .shamsi-grid{
+    display:grid; grid-template-columns:repeat(7, 1fr); gap:3px; text-align:center; font-size:0.75rem; margin-top:6px;
+  }
+  .shamsi-grid span.weekday{ color:var(--ink-soft); font-weight:700; padding:3px 0; }
+  .shamsi-grid button{
+    background:var(--card-2); border:1px solid transparent; color:var(--ink);
+    border-radius:6px; padding:6px 0; font-family:inherit; cursor:pointer; font-size:0.75rem;
+  }
+  .shamsi-grid button:hover{ border-color:var(--accent); }
+  .shamsi-grid button.active{ background:var(--accent); color:#0B0C10; font-weight:700; }
+  .shamsi-grid button:disabled{ opacity:0.15; cursor:default; }
+
+  ::-webkit-scrollbar{ width:5px; height:5px; }
+  ::-webkit-scrollbar-thumb{ background:var(--line); border-radius:4px; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  // وضعیت ادمین فقط با تأیید سرور تعیین می‌شود (رمزی در کلاینت نیست)
+  var adminVerified = false;
+
+  function resolveAdminToken() {
+    var params = new URLSearchParams(window.location.search);
+    var tokenFromUrl = params.get("admin");
+    if (tokenFromUrl) {
+      localStorage.setItem("finbin_admin_token", tokenFromUrl.trim());
+      return tokenFromUrl.trim();
+    }
+    return (localStorage.getItem("finbin_admin_token") || "").trim();
+  }
+
+  function isAdmin() {
+    return adminVerified;
+  }
+
+  function checkAdminAccess() {
+    if (!isAdmin()) {
+      alert("شما دسترسی لازم (ادمین) برای انجام این عملیات را ندارید.");
+      return false;
+    }
+    return true;
+  }
+
+  function handleFetchResponse(r) {
+    if (r.status === 403) {
+      alert("خطای سرور: عدم احراز هویت ادمین.");
+      throw new Error("Forbidden");
+    }
+    return r.json().then(function(data) {
+      if (!r.ok) {
+        throw new Error(data.error || "خطایی در پردازش درخواست رخ داد");
+      }
+      return data;
+    });
+  }
+
+  function postJSON(url, body) {
+    var headers = { "Content-Type": "application/json" };
+    var token = resolveAdminToken();
+    if (token) headers["x-admin-token"] = token;
+    return fetch(url, {
+      method: "POST",
+      headers: headers,
+      body: JSON.stringify(body)
+    }).then(handleFetchResponse);
+  }
+
+  function putJSON(url, body) {
+    var headers = { "Content-Type": "application/json" };
+    var token = resolveAdminToken();
+    if (token) headers["x-admin-token"] = token;
+    return fetch(url, {
+      method: "PUT",
+      headers: headers,
+      body: JSON.stringify(body)
+    }).then(handleFetchResponse);
+  }
+
+  function del(url) {
+    var headers = {};
+    var token = resolveAdminToken();
+    if (token) headers["x-admin-token"] = token;
+    return fetch(url, {
+      method: "DELETE",
+      headers: headers
+    }).then(handleFetchResponse);
+  }
+
+  var people = [];
+  var expenses = [];
+  var paidMap = {};
+  var selectedMonth = null;
+  var activeTab = "expenses";
+  var peopleModalOpen = false;
+  var expenseModalOpen = false;
+  var editingExpenseId = null;
+  var editingPersonId = null;
+  var shamsiModalOpen = false;
+  var expandedPerson = null;
+  var connError = false;
+  var paidNotes = {};
+  var settleIndex = [];
+  var settleModal = null;      // { keys, paid, from, to, amount, note, by, month }
+
+  // ---------- هویت کاربر (ذخیره در کش مرورگر) ----------
+  var ME_KEY = "finbin_me_id";
+  function getMeId(){ try { return localStorage.getItem(ME_KEY) || ""; } catch(e){ return ""; } }
+  function setMeId(id){ try { localStorage.setItem(ME_KEY, id); } catch(e){} }
+  function getMe(){
+    var id = getMeId();
+    if(!id) return null;
+    for(var i = 0; i < people.length; i++){ if(people[i].id === id) return people[i]; }
+    return null;
+  }
+  function needIdentity(){ return !isAdmin() && people.length > 0 && !getMe(); }
+  // نامی که در لاگ تسویه ثبت می‌شود: ادمین → «ادمین»، بقیه → نام انتخاب‌شده
+  function actorName(){ if(isAdmin()) return "ادمین"; var me = getMe(); return me ? me.name : ""; }
+  window.pickIdentity = function(id){
+    setMeId(id);
+    render();
+  };
+
+  var currentExpenseDate = todayISO();
+  var expenseDraft = { desc: "", amount: "", payer: "", participants: [] };
+
+  var calViewYear = 1405;
+  var calViewMonth = 6;
+
+  var PERSIAN_MONTHS = ["فروردین","اردیبهشت","خرداد","تیر","مرداد","شهریور","مهر","آبان","آذر","دی","بهمن","اسفند"];
+  var WEEKDAYS = ["ش","ی","د","س","چ","پ","ج"];
+
+  var ICONS = {
+    copy: '<svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>',
+    check: '<svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>',
+    edit: '<svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>',
+    delete: '<svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>'
+  };
+
+  var dtfPersian = new Intl.DateTimeFormat("en-US-u-ca-persian", {year:"numeric", month:"numeric", day:"numeric"});
+  var pDateCache = {};
+
+  function gregorianToPersian(gDateStr){
+    if (pDateCache[gDateStr]) return pDateCache[gDateStr];
+    var d = new Date(gDateStr + "T00:00:00");
+    var parts = dtfPersian.formatToParts(d);
+    var o = {};
+    parts.forEach(function(p){ if(p.type !== "literal") o[p.type] = p.value; });
+    var res = { y: parseInt(o.year,10), m: parseInt(o.month,10), d: parseInt(o.day,10) };
+    pDateCache[gDateStr] = res;
+    return res;
+  }
+
+  function isPersianLeapYear(jy) {
+    return (((((jy - ((jy > 0) ? 474 : 473)) % 2820) + 474) + 38) * 682) % 2816 < 682;
+  }
+
+  function persianToGregorian(jy, jm, jd){
+    var gy = (jy <= 979) ? 621 : 1600;
+    jy -= (jy <= 979) ? 0 : 979;
+    var jp = jy * 365 + Math.floor(jy / 33) * 8 + Math.floor(((jy % 33) + 3) / 4) + 78 + jd + ((jm < 7) ? (jm - 1) * 31 : ((jm - 7) * 30) + 186);
+    gy += 400 * Math.floor(jp / 146097);
+    jp %= 146097;
+    if (jp > 36524) {
+      gy += 100 * Math.floor(--jp / 36524);
+      jp %= 36524;
+      if (jp >= 365) jp++;
+    }
+    gy += 4 * Math.floor(jp / 1461);
+    jp %= 1461;
+    if (jp > 365) {
+      gy += Math.floor((jp - 1) / 365);
+      jp = (jp - 1) % 365;
+    }
+    var gd = jp + 1;
+    var sal_a = [0, 31, ((gy % 4 === 0 && gy % 100 !== 0) || (gy % 400 === 0)) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+    var gm = 0;
+    for (gm = 0; gm < 13 && gd > sal_a[gm]; gm++) gd -= sal_a[gm];
+    return gy + "-" + String(gm).padStart(2,"0") + "-" + String(gd).padStart(2,"0");
+  }
+
+  function monthKey(dateStr){ var p = gregorianToPersian(dateStr); return p.y + "-" + (p.m < 10 ? "0"+p.m : p.m); }
+  function monthLabel(key){ var parts = key.split("-"); var y = parseInt(parts[0],10), m = parseInt(parts[1],10); return PERSIAN_MONTHS[m-1] + " " + y; }
+  function dayLabel(dateStr){ var p = gregorianToPersian(dateStr); return p.y + "/" + String(p.m).padStart(2,"0") + "/" + String(p.d).padStart(2,"0"); }
+  function todayISO(){ var d = new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+  function fmt(n){ return Math.round(n).toLocaleString("en-US"); }
+
+  function addMonths(key, delta){
+    var parts = key.split("-"); var y = parseInt(parts[0],10), m = parseInt(parts[1],10) + delta;
+    while(m > 12){ m -= 12; y += 1; }
+    while(m < 1){ m += 12; y -= 1; }
+    return y + "-" + (m<10?"0"+m:m);
+  }
+  function compareMonthKey(a, b){
+    var pa = a.split("-").map(Number), pb = b.split("-").map(Number);
+    return (pa[0]*12+pa[1]) - (pb[0]*12+pb[1]);
+  }
+
+  selectedMonth = monthKey(todayISO());
+  var initP = gregorianToPersian(currentExpenseDate);
+  calViewYear = initP.y;
+  calViewMonth = initP.m;
+
+  function sanitizeCardNumber(str){
+    if(!str) return "";
+    var persianDigits = ["۰","۱","۲","۳","۴","۵","۶","۷","۸","۹"];
+    var clean = str.replace(/[۰-۹]/g, function(w){ return persianDigits.indexOf(w); });
+    return clean.replace(/[^0-9]/g, "");
+  }
+
+  function formatCardDisplay(card){
+    if(!card) return "";
+    return card.replace(/(\d{4})/g, "$1 ").trim();
+  }
+
+  window.copyPersonCard = function(cardNumber, btnElement){
+    if(!cardNumber) return;
+    function onSuccess(){
+      btnElement.classList.add("copied");
+      btnElement.innerHTML = ICONS.check;
+      btnElement.setAttribute("title", "کپی شد!");
+      setTimeout(function(){
+        btnElement.classList.remove("copied");
+        btnElement.innerHTML = ICONS.copy;
+        btnElement.setAttribute("title", "کپی شماره کارت");
+      }, 1500);
+    }
+
+    if(navigator.clipboard && window.isSecureContext){
+      navigator.clipboard.writeText(cardNumber).then(onSuccess).catch(function(){
+        fallbackCopy(cardNumber, onSuccess);
+      });
+    } else {
+      fallbackCopy(cardNumber, onSuccess);
+    }
+  };
+
+  function fallbackCopy(text, cb){
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.left = "-9999px";
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    try {
+      document.execCommand("copy");
+      cb();
+    } catch(err){
+      alert("خطا در کپی شماره کارت");
+    }
+    document.body.removeChild(ta);
+  }
+
+  function applyState(state){
+    people = state.people || [];
+    expenses = state.expenses || [];
+    paidMap = state.paid || {};
+    paidNotes = state.paidNotes || {};
+    connError = false;
+    render();
+  }
+
+  function loadState(isPolling){
+    if(isPolling && (peopleModalOpen || expenseModalOpen || shamsiModalOpen || settleModal)) return;
+    var t = resolveAdminToken();
+    var verify = (isPolling || !t) ? Promise.resolve() :
+      fetch("/api/admin/check", { headers: { "x-admin-token": t } })
+        .then(function(r){ adminVerified = r.ok; }).catch(function(){});
+    if (!t) adminVerified = false;
+    verify.then(function(){ return fetch("/api/state"); })
+      .then(function(r){ return r.json(); })
+      .then(applyState)
+      .catch(function(){
+        if(!isPolling) { connError = true; render(); }
+      });
+  }
+
+  setInterval(function(){ loadState(true); }, 4000);
+
+  // محاسبه سهم‌های هر هزینه با منطق رند کردن به بالا و جبران از سهم مادرخرج
+  function calculateExpenseShares(exp) {
+    var participants = exp.participants && exp.participants.length ? exp.participants : [exp.payer];
+    var totalAmount = exp.amount;
+    var n = participants.length;
+    var isPayerIncluded = participants.indexOf(exp.payer) !== -1;
+    var shares = {};
+
+    var baseShareCeil = Math.ceil((totalAmount / n) / 100) * 100;
+
+    if (isPayerIncluded && n > 1) {
+      var othersTotal = 0;
+      participants.forEach(function(name) {
+        if (name !== exp.payer) {
+          shares[name] = baseShareCeil;
+          othersTotal += baseShareCeil;
+        }
+      });
+      shares[exp.payer] = Math.max(0, totalAmount - othersTotal);
+    } else {
+      participants.forEach(function(name) {
+        shares[name] = baseShareCeil;
+      });
+    }
+
+    return shares;
+  }
+
+  // الگوریتم باکت‌بندی + تهاتر مستقیم دوطرفه (بین همه‌ی ماه‌ها)
+  // - وضعیت «پرداخت‌شده» روی هر هزینه‌ی تکی ذخیره می‌شود (کلید: شناسه‌ی هزینه|بدهکار|بستانکار)
+  // - همه‌ی هزینه‌های باز بین دو نفر (از همه‌ی ماه‌ها تا ماه انتخاب‌شده) در «یک رکورد خالص» جمع و تهاتر می‌شوند
+  // - هر بار «تسویه» یک شناسه‌ی sid می‌گیرد و رکورد خط‌خورده‌ی مستقل می‌ماند؛ هزینه‌ی جدید هرگز با آن ادغام نمی‌شود
+  // - رکورد خط‌خورده فقط در نمای ماهِ آخرین هزینه‌ی خودش نمایش داده می‌شود (مثل رفتار قبلی «مانده از قبل»)
+  function computeSettlements(mKey){
+    var sorted = expenses.slice().sort(function(a,b){ return (a.createdAt || 0) - (b.createdAt || 0); });
+
+    // جفت‌های بدون جهت؛ جداکننده‌ی \u0000 تا نام‌هایی مثل «A->B» ساختار را خراب نکنند
+    var pairs = {};
+    sorted.forEach(function(e){
+      var em = monthKey(e.date);
+      var shares = calculateExpenseShares(e);
+      Object.keys(shares).forEach(function(name){
+        if(name === e.payer) return;
+        var lo = name < e.payer ? name : e.payer;
+        var hi = name < e.payer ? e.payer : name;
+        var pk = lo + "\u0000" + hi;
+        if(!pairs[pk]) pairs[pk] = { lo: lo, hi: hi, items: [] };
+        var dir = (name === lo) ? 1 : -1;            // +1: lo به hi بدهکار است
+        pairs[pk].items.push({
+          key: e.id + "|" + name + "|" + e.payer,
+          description: e.description || "هزینه",
+          signed: dir * shares[name],
+          dir: dir,
+          month: em
+        });
+      });
+    });
+
+    function newBucket(){ return { net: 0, descriptions: [], keys: [], dirs: {}, maxMonth: null, hasPrior: false, sid: null }; }
+    function add(b, it){
+      b.net += it.signed;
+      if(b.descriptions.indexOf(it.description) === -1) b.descriptions.push(it.description);
+      b.keys.push(it.key);
+      b.dirs[it.dir] = true;
+      if(!b.maxMonth || compareMonthKey(it.month, b.maxMonth) > 0) b.maxMonth = it.month;
+      if(compareMonthKey(it.month, mKey) < 0) b.hasPrior = true;
+    }
+
+    var result = [];
+    Object.keys(pairs).forEach(function(pk){
+      var p = pairs[pk];
+      var open = newBucket();
+      var settled = {};   // شناسه‌ی تسویه → رکورد خط‌خورده
+
+      p.items.forEach(function(it){
+        var v = paidMap[it.key];
+        if(v){
+          var isSid = (typeof v === "string");
+          // تسویه‌های قدیمی (مقدار true) مثل قبل به‌ازای هر ماه جدا گروه می‌شوند
+          var gid = isSid ? v : "legacy:" + it.month;
+          var sb = settled[gid] || (settled[gid] = newBucket());
+          sb.sid = isSid ? v : null;
+          add(sb, it);
+        } else if(compareMonthKey(it.month, mKey) <= 0){
+          add(open, it);
+        }
+      });
+
+      function push(b, paid){
+        if(b.net === 0) return;   // دو طرف دقیقاً هم‌ارزند → چیزی برای پرداخت نیست
+        result.push({
+          from: b.net > 0 ? p.lo : p.hi,
+          to:   b.net > 0 ? p.hi : p.lo,
+          amount: Math.abs(b.net),
+          descriptions: b.descriptions,
+          keys: b.keys,
+          month: b.maxMonth,
+          carried: paid ? false : b.hasPrior,
+          paid: paid,
+          sid: paid ? b.sid : null,
+          netted: !!(b.dirs[1] && b.dirs[-1])
+        });
+      }
+      push(open, false);
+      Object.keys(settled).forEach(function(gid){
+        if(settled[gid].maxMonth === mKey) push(settled[gid], true);
+      });
+    });
+
+    return result;
+  }
+
+  function uniqueExpenseMonths(){
+    var set = {};
+    expenses.forEach(function(e){ set[monthKey(e.date)] = true; });
+    return Object.keys(set);
+  }
+
+  function allTransfersFor(mKey){
+    return computeSettlements(mKey);
+  }
+
+  // محاسبه تراز خالص افراد با کسر رکوردهای خط‌خورده
+  function personNetBalances(mKey){
+    var transfers = allTransfersFor(mKey);
+    var map = {};
+    people.forEach(function(p){ map[p.name] = 0; });
+
+    transfers.forEach(function(t){
+      if(t.paid) return;
+      map[t.to] = (map[t.to] || 0) + t.amount;
+      map[t.from] = (map[t.from] || 0) - t.amount;
+    });
+
+    var arr = Object.keys(map).map(function(name){ return { name: name, net: map[name] }; });
+    arr.sort(function(a,b){ return b.net - a.net; });
+    return arr;
+  }
+
+  window.setTab = function(tab){ activeTab = tab; expandedPerson = null; render(); };
+  
+  window.openPeopleModal = function(){ 
+    peopleModalOpen = true; 
+    editingPersonId = null;
+    render(); 
+  };
+  window.closePeopleModal = function(){ peopleModalOpen = false; editingPersonId = null; render(); };
+
+  function captureExpenseDraft() {
+    var descEl = document.getElementById("f-desc");
+    var amountEl = document.getElementById("f-amount");
+    var payerEl = document.getElementById("f-payer");
+    if (descEl) expenseDraft.desc = descEl.value;
+    if (amountEl) expenseDraft.amount = amountEl.value;
+    if (payerEl) expenseDraft.payer = payerEl.value;
+    var parts = [];
+    document.querySelectorAll(".participant-item input:checked").forEach(function(c){ parts.push(c.value); });
+    if (descEl) expenseDraft.participants = parts;
+  }
+
+  window.openExpenseModal = function(){ 
+    editingExpenseId = null;
+    currentExpenseDate = todayISO(); 
+    expenseDraft = { desc: "", amount: "", payer: (people[0] ? people[0].name : ""), participants: people.map(function(p){ return p.name; }) };
+    expenseModalOpen = true; 
+    render(); 
+  };
+
+  window.openEditExpenseModal = function(id){
+    var exp = expenses.find(function(e){ return e.id === id; });
+    if(!exp) return;
+    editingExpenseId = id;
+    currentExpenseDate = exp.date;
+    expenseDraft = { desc: exp.description, amount: exp.amount, payer: exp.payer, participants: exp.participants };
+    var p = gregorianToPersian(currentExpenseDate);
+    calViewYear = p.y;
+    calViewMonth = p.m;
+    expenseModalOpen = true; 
+    render(); 
+  };
+
+  window.closeExpenseModal = function(){ 
+    expenseModalOpen = false; 
+    editingExpenseId = null;
+    shamsiModalOpen = false; 
+    render(); 
+  };
+
+  window.openShamsiModal = function(){
+    captureExpenseDraft();
+    var p = gregorianToPersian(currentExpenseDate);
+    calViewYear = p.y; calViewMonth = p.m;
+    shamsiModalOpen = true; 
+    render();
+  };
+  window.closeShamsiModal = function(){ shamsiModalOpen = false; render(); };
+  
+  window.toggleExpand = function(el){ 
+    var name = el.getAttribute("data-name");
+    expandedPerson = (expandedPerson === name ? null : name); 
+    render(); 
+  };
+  
+  window.prevMonth = function(){ selectedMonth = addMonths(selectedMonth, -1); render(); };
+  window.nextMonth = function(){ selectedMonth = addMonths(selectedMonth, 1); render(); };
+
+  window.prevCalMonth = function(){
+    calViewMonth--;
+    if(calViewMonth < 1){ calViewMonth = 12; calViewYear--; }
+    render();
+  };
+  window.nextCalMonth = function(){
+    calViewMonth++;
+    if(calViewMonth > 12){ calViewMonth = 1; calViewYear++; }
+    render();
+  };
+  window.selectShamsiDay = function(d){
+    currentExpenseDate = persianToGregorian(calViewYear, calViewMonth, d);
+    shamsiModalOpen = false;
+    render();
+  };
+
+  window.handleAddPerson = function(ev){
+    ev.preventDefault();
+    if(!checkAdminAccess()) return;
+    var nameInput = document.getElementById("new-person-name");
+    var cardInput = document.getElementById("new-person-card");
+    var name = (nameInput.value || "").trim();
+    var cardNumber = sanitizeCardNumber((cardInput.value || "").trim());
+    if(!name) return;
+    nameInput.value = "";
+    cardInput.value = "";
+    postJSON("/api/people", { name:name, cardNumber:cardNumber })
+      .then(applyState)
+      .catch(function(e){ alert(e.message); });
+  };
+
+  window.startEditPerson = function(id){
+    editingPersonId = id;
+    render();
+  };
+
+  window.cancelEditPerson = function(){
+    editingPersonId = null;
+    render();
+  };
+
+  window.handleSaveEditPerson = function(ev, id){
+    ev.preventDefault();
+    var nameInput = document.getElementById("edit-person-name-" + id);
+    var cardInput = document.getElementById("edit-person-card-" + id);
+    var name = (nameInput.value || "").trim();
+    var cardNumber = sanitizeCardNumber((cardInput.value || "").trim());
+
+    if(!name) {
+      alert("نام فرد نباید خالی باشد.");
+      return;
+    }
+
+    putJSON("/api/people/" + id, { name: name, cardNumber: cardNumber })
+      .then(function(state){
+        editingPersonId = null;
+        applyState(state);
+      })
+      .catch(function(err){
+        alert(err.message);
+      });
+  };
+
+  window.handleRemovePerson = function(id){
+    if(!checkAdminAccess()) return;
+
+    var targetPerson = people.find(function(p){ return p.id === id; });
+    if(!targetPerson) return;
+
+    var isUsed = expenses.some(function(e){
+      return e.payer === targetPerson.name || (Array.isArray(e.participants) && e.participants.indexOf(targetPerson.name) !== -1);
+    });
+
+    if(isUsed){
+      alert("خطا: «" + targetPerson.name + "» در ثبت هزینه‌ها مشارکت دارد و امکان حذف آن وجود ندارد.");
+      return;
+    }
+
+    if(confirm("آیا از حذف «" + targetPerson.name + "» مطمئن هستید؟")){
+      del("/api/people/" + id)
+        .then(applyState)
+        .catch(function(err){
+          alert(err.message);
+        });
+    }
+  };
+
+  window.toggleAllParticipants = function(checkAll){
+    document.querySelectorAll(".participant-item input").forEach(function(c){ c.checked = checkAll; });
+  };
+
+  window.selectEveryoneExceptPayer = function(){
+    var payerEl = document.getElementById("f-payer");
+    var payer = payerEl ? payerEl.value : "";
+    document.querySelectorAll(".participant-item input").forEach(function(c){
+      c.checked = (c.value !== payer);
+    });
+  };
+
+  window.handleSaveExpense = function(ev){
+    ev.preventDefault();
+    if(!checkAdminAccess()) return;
+
+    var desc = document.getElementById("f-desc").value.trim();
+    var amount = parseInt(document.getElementById("f-amount").value, 10);
+    var payer = document.getElementById("f-payer").value;
+    var participants = [];
+    document.querySelectorAll(".participant-item input:checked").forEach(function(c){ participants.push(c.value); });
+    
+    if(!desc || !amount || amount <= 0 || !payer || participants.length === 0){
+      alert("تمام فیلدها و حداقل یک نفر سهیم باید مشخص باشند.");
+      return;
+    }
+
+    var submitBtn = ev.target.querySelector("button[type='submit']");
+    if (submitBtn) submitBtn.disabled = true;
+
+    var payload = { description:desc, amount:amount, payer:payer, participants:participants, date:currentExpenseDate };
+
+    var req = editingExpenseId ? putJSON("/api/expenses/" + editingExpenseId, payload) : postJSON("/api/expenses", payload);
+
+    req.then(function(state){
+      expenseModalOpen = false;
+      editingExpenseId = null;
+      applyState(state);
+    }).catch(function(err){
+      alert(err.message);
+      if (submitBtn) submitBtn.disabled = false;
+    });
+  };
+
+  window.handleDeleteExpense = function(id){
+    if(!checkAdminAccess()) return;
+    if(confirm("آیا از حذف این هزینه مطمئن هستید؟")){
+      del("/api/expenses/" + id)
+        .then(applyState)
+        .catch(function(e){ alert(e.message); });
+    }
+  };
+
+  // باز کردن مودال تسویه (هم برای ثبت تسویه، هم برای ویرایش/لغو تسویه‌ی ثبت‌شده)
+  window.openSettleModal = function(idx, ev){
+    if(ev) ev.stopPropagation();
+    var t = settleIndex[idx];
+    if(!t) return;
+    var meta = (t.paid && t.sid && paidNotes[t.sid]) ? paidNotes[t.sid] : {};
+    settleModal = {
+      keys: t.keys, paid: !!t.paid, from: t.from, to: t.to, amount: t.amount,
+      note: meta.note || "", by: meta.by || ""
+    };
+    render();
+    var el = document.getElementById("settle-note");
+    if(el) el.focus();
+  };
+  window.closeSettleModal = function(){ settleModal = null; render(); };
+  window.onSettleNoteInput = function(el){ if(settleModal) settleModal.note = el.value; };
+
+  function settleRequest(p){
+    return p.then(function(st){ settleModal = null; applyState(st); })
+      .catch(function(e){ alert(e.message); });
+  }
+  window.confirmSettle = function(ev){
+    if(ev) ev.preventDefault();
+    if(!settleModal) return;
+    var note = (document.getElementById("settle-note") || {}).value || "";
+    settleRequest(postJSON("/api/paid/batch", {
+      keys: settleModal.keys, paid: true, note: note, by: actorName()
+    }));
+  };
+  window.saveSettleNote = function(ev){
+    if(ev) ev.preventDefault();
+    if(!settleModal) return;
+    var note = (document.getElementById("settle-note") || {}).value || "";
+    settleRequest(putJSON("/api/paid/note", {
+      keys: settleModal.keys, note: note, by: actorName()
+    }));
+  };
+  window.cancelSettle = function(){
+    if(!settleModal) return;
+    settleRequest(postJSON("/api/paid/batch", { keys: settleModal.keys, paid: false }));
+  };
+
+  function escapeHtml(s){
+    return String(s).replace(/[&<>"']/g, function(c){ 
+      return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]; 
+    });
+  }
+
+  function buildIdentityModal(){
+    if(!needIdentity()) return "";
+    var list = people.map(function(p){
+      return '<button class="identity-btn" onclick="pickIdentity(\'' + escapeHtml(p.id) + '\')">' + escapeHtml(p.name) + '</button>';
+    }).join("");
+    return '<div class="modal-overlay" style="z-index:130;">' +
+      '<div class="modal-box">' +
+        '<div class="modal-head"><h2>شما کی هستید؟</h2></div>' +
+        '<div class="settle-info">اسم خودتون رو انتخاب کنید؛ فقط یک بار پرسیده می‌شود.</div>' +
+        '<div class="identity-list">' + list + '</div>' +
+      '</div></div>';
+  }
+
+  function buildSettleModal(){
+    if(!settleModal) return "";
+    var m = settleModal;
+    var title = m.paid ? "ویرایش تسویه" : "تسویه‌ی بدهی";
+    var info = '<div class="settle-info"><b>' + escapeHtml(m.from) + '</b> ← به <b>' + escapeHtml(m.to) + '</b> · <b>' + fmt(m.amount) + '</b> تومان' +
+      (m.paid && m.by ? '<br>ثبت‌شده توسط ' + escapeHtml(m.by) : '') + '</div>';
+    var field = '<div class="field"><label>توضیحات (اختیاری)</label>' +
+      '<input id="settle-note" maxlength="200" autocomplete="off" value="' + escapeHtml(m.note) + '" placeholder="مثلاً کارت‌به‌کارت شد / نقدی داد" oninput="onSettleNoteInput(this)"></div>';
+    var buttons = '<div class="settle-actions">' + (m.paid
+      ? '<button type="submit" class="s-ok">ذخیره توضیحات</button>' +
+        '<button type="button" class="s-cancel" onclick="cancelSettle()">لغو تسویه</button>'
+      : '<button type="submit" class="s-ok">تأیید تسویه</button>') + '</div>';
+    return '<div class="modal-overlay" style="z-index:120;" onclick="if(event.target===this) closeSettleModal()">' +
+      '<div class="modal-box" style="max-width:360px;">' +
+        '<div class="modal-head"><h2>' + title + '</h2><button class="modal-close" onclick="closeSettleModal()">×</button></div>' +
+        info +
+        '<form onsubmit="' + (m.paid ? 'saveSettleNote(event)' : 'confirmSettle(event)') + '">' + field + buttons + '</form>' +
+      '</div></div>';
+  }
+
+  function buildPeopleModal(){
+    if(!peopleModalOpen) return "";
+    var admin = isAdmin();
+
+    var rows = people.map(function(p){
+      var cardNum = p.cardNumber || "";
+      var hasCard = Boolean(cardNum);
+      var displayCard = hasCard ? formatCardDisplay(cardNum) : "-";
+      var copyDisabled = hasCard ? "" : "disabled";
+      var isEditing = editingPersonId === p.id;
+
+      var editFormHtml = isEditing ? (
+        '<form class="person-edit-form" onsubmit="handleSaveEditPerson(event, \'' + escapeHtml(p.id) + '\')">' +
+          '<label>ویرایش مشخصات:</label>' +
+          '<input id="edit-person-name-' + escapeHtml(p.id) + '" required value="' + escapeHtml(p.name) + '" placeholder="نام فرد">' +
+          '<input id="edit-person-card-' + escapeHtml(p.id) + '" type="text" maxlength="19" dir="ltr" value="' + escapeHtml(cardNum) + '" placeholder="شماره کارت ۱۶ رقمی">' +
+          '<div class="btn-group">' +
+            '<button type="submit" class="pill-btn" style="flex:1;">ذخیره</button>' +
+            '<button type="button" class="pill-btn secondary" onclick="cancelEditPerson()" style="flex:1;">انصراف</button>' +
+          '</div>' +
+        '</form>'
+      ) : '';
+
+      return '<div class="person-row">' +
+        '<div class="person-row-main">' +
+          '<div class="person-info">' +
+            '<span class="person-name">' + escapeHtml(p.name) + '</span>' +
+            '<span class="person-card">' + escapeHtml(displayCard) + '</span>' +
+          '</div>' +
+          '<div class="person-actions">' +
+            '<button class="icon-btn copy" ' + copyDisabled + ' title="کپی شماره کارت" data-card="' + escapeHtml(cardNum) + '" onclick="copyPersonCard(this.dataset.card, this)">' + ICONS.copy + '</button>' +
+            '<button class="icon-btn edit" title="ویرایش" onclick="startEditPerson(\'' + escapeHtml(p.id) + '\')">' + ICONS.edit + '</button>' +
+            (admin ? '<button class="icon-btn delete" title="حذف شخص" onclick="handleRemovePerson(\'' + escapeHtml(p.id) + '\')">' + ICONS.delete + '</button>' : '') +
+          '</div>' +
+        '</div>' +
+        editFormHtml +
+      '</div>';
+    }).join("");
+
+    var addSection = admin ? (
+      '<form class="add-person-container" onsubmit="handleAddPerson(event)">' +
+        '<input id="new-person-name" required placeholder="نام و نام خانوادگی فرد جدید">' +
+        '<div class="field-row">' +
+          '<input id="new-person-card" type="text" maxlength="19" dir="ltr" placeholder="شماره کارت (۱۶ رقم اختیاری)">' +
+          '<button class="pill-btn" type="submit">افزودن</button>' +
+        '</div>' +
+      '</form>'
+    ) : '<div class="banner" style="margin-bottom:12px; font-size:0.75rem;">افزودن و حذف اشخاص فقط برای ادمین مجاز است. اما ویرایش مشخصات برای همه فعال است.</div>';
+
+    return '<div class="modal-overlay" onclick="if(event.target===this) closePeopleModal()">' +
+      '<div class="modal-box">' +
+        '<div class="modal-head"><h2>مدیریت افراد</h2><button class="modal-close" onclick="closePeopleModal()">×</button></div>' +
+        addSection +
+        (rows || '<div class="empty-note">شخصی وجود ندارد.</div>') +
+      '</div>' +
+    '</div>';
+  }
+
+  function buildShamsiPickerModal(){
+    if(!shamsiModalOpen) return "";
+    var isLeap = isPersianLeapYear(calViewYear);
+    var maxDays = (calViewMonth <= 6) ? 31 : ((calViewMonth <= 11) ? 30 : (isLeap ? 30 : 29));
+    var firstDayG = persianToGregorian(calViewYear, calViewMonth, 1);
+    var startDayIndex = (new Date(firstDayG + "T00:00:00").getDay() + 1) % 7;
+
+    var curP = gregorianToPersian(currentExpenseDate);
+    var gridCells = "";
+    for(var s=0; s<startDayIndex; s++){
+      gridCells += '<button disabled></button>';
+    }
+    for(var day=1; day<=maxDays; day++){
+      var isAct = (curP.y === calViewYear && curP.m === calViewMonth && curP.d === day);
+      gridCells += '<button class="' + (isAct?'active':'') + '" onclick="selectShamsiDay(' + day + ')">' + day + '</button>';
+    }
+
+    return '<div class="modal-overlay" style="z-index:110;" onclick="if(event.target===this) closeShamsiModal()">' +
+      '<div class="modal-box" style="max-width:340px;">' +
+        '<div class="modal-head"><h2>انتخاب تاریخ خورشیدی</h2><button class="modal-close" onclick="closeShamsiModal()">×</button></div>' +
+        '<div class="month-nav" style="margin-bottom:6px;">' +
+          '<button onclick="prevCalMonth()">‹</button>' +
+          '<span class="label">' + PERSIAN_MONTHS[calViewMonth-1] + ' ' + calViewYear + '</span>' +
+          '<button onclick="nextCalMonth()">›</button>' +
+        '</div>' +
+        '<div class="shamsi-grid">' +
+          WEEKDAYS.map(function(w){ return '<span class="weekday">' + w + '</span>'; }).join("") +
+          gridCells +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function buildExpenseModal(){
+    if(!expenseModalOpen) return "";
+    
+    var modalTitle = editingExpenseId ? "ویرایش هزینه" : "ثبت هزینه جدید";
+    var submitLabel = editingExpenseId ? "ذخیره تغییرات" : "ثبت نهایی هزینه";
+
+    var defaultDesc = expenseDraft.desc;
+    var defaultAmount = expenseDraft.amount;
+    var defaultPayer = expenseDraft.payer;
+    var defaultParticipants = expenseDraft.participants;
+
+    var payerOptions = people.map(function(p){ 
+      var sel = (p.name === defaultPayer) ? " selected" : "";
+      return '<option value="' + escapeHtml(p.name) + '"' + sel + '>' + escapeHtml(p.name) + '</option>'; 
+    }).join("");
+
+    var participantItems = people.map(function(p){
+      var isChecked = defaultParticipants.indexOf(p.name) !== -1 ? " checked" : "";
+      return '<label class="participant-item">' +
+        '<input type="checkbox" value="' + escapeHtml(p.name) + '"' + isChecked + '>' +
+        '<span>' + escapeHtml(p.name) + '</span>' +
+      '</label>';
+    }).join("");
+
+    return '<div class="modal-overlay" onclick="if(event.target===this) closeExpenseModal()">' +
+      '<div class="modal-box">' +
+        '<div class="modal-head"><h2>' + modalTitle + '</h2><button class="modal-close" onclick="closeExpenseModal()">×</button></div>' +
+        '<form onsubmit="handleSaveExpense(event)">' +
+          '<div class="field"><label>عنوان</label><input id="f-desc" required value="' + escapeHtml(defaultDesc) + '" placeholder="بستنی"></div>' +
+          '<div class="field-row">' +
+            '<div class="field"><label>مبلغ (تومان)</label><input id="f-amount" type="number" required min="100" step="100" value="' + defaultAmount + '" placeholder="120,000"></div>' +
+            '<div class="field"><label>تاریخ</label><div class="shamsi-input-box" onclick="openShamsiModal()">' + dayLabel(currentExpenseDate) + ' </div></div>' +
+          '</div>' +
+          '<div class="field"><label>مادر خرج</label><select id="f-payer">' + payerOptions + '</select></div>' +
+          '<div class="field">' +
+            '<label>دنگیا</label>' +
+            '<div class="participants-container">' + participantItems + '</div>' +
+            '<div class="participants-actions">' +
+              '<a onclick="toggleAllParticipants(true)">انتخاب همه</a>' +
+              '<a onclick="selectEveryoneExceptPayer()">همه به جز خریدار</a>' +
+              '<a onclick="toggleAllParticipants(false)">پاک‌کردن همه</a>' +
+            '</div>' +
+          '</div>' +
+          '<button class="primary" type="submit">' + submitLabel + '</button>' +
+        '</form>' +
+      '</div>' +
+    '</div>' + buildShamsiPickerModal();
+  }
+
+  function buildExpensesTab(){
+    var monthExpenses = expenses.filter(function(e){ return monthKey(e.date) === selectedMonth; })
+      .sort(function(a,b){ return (b.createdAt||0)-(a.createdAt||0); });
+    
+    var admin = isAdmin();
+
+    var rows = monthExpenses.map(function(e){
+      var allIn = people.length && e.participants.length === people.length;
+      var who = allIn ? "همه" : (e.participants.length + " نفر");
+
+      var deleteBtn = admin ? '<button class="exp-btn delete" onclick="handleDeleteExpense(\'' + escapeHtml(e.id) + '\')">حذف</button>' : '';
+      var editBtn = '<button class="exp-btn edit" onclick="openEditExpenseModal(\'' + escapeHtml(e.id) + '\')">ویرایش</button>';
+
+      return '<div class="exp-card">' +
+        '<div class="exp-right">' +
+          '<div class="exp-title">' + escapeHtml(e.description) + '</div>' +
+          '<div class="exp-meta">پرداخت: ' + escapeHtml(e.payer) + ' · سهیم: ' + escapeHtml(who) + '</div>' +
+          '<div class="exp-date">' + dayLabel(e.date) + '</div>' +
+        '</div>' +
+        '<div class="exp-left">' +
+          '<div class="exp-amount-box">' + fmt(e.amount) + '</div>' +
+          '<div class="exp-actions">' +
+            deleteBtn +
+            editBtn +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    }).join("");
+
+    return rows || '<div class="empty-note">هزینه‌ای برای این ماه ثبت نشده است.</div>';
+  }
+
+  function buildBalanceTab(){
+    var balances = personNetBalances(selectedMonth);
+    var transfers = allTransfersFor(selectedMonth);
+    balances.sort(function(a,b){ return b.net - a.net; });
+
+    settleIndex = [];
+    var items = balances.map(function(b){
+      var isPos = b.net > 1, isNeg = b.net < -1;
+      var cls = isPos ? "pos" : (isNeg ? "neg" : "");
+      var amtCls = isPos ? "pos" : (isNeg ? "neg" : "zero");
+      var amtText = (isPos || isNeg) ? (fmt(Math.abs(b.net))) : "تسویه";
+      var isOpen = expandedPerson === b.name;
+
+      var mine = transfers.filter(function(t){ return t.from === b.name || t.to === b.name; });
+
+      var detailLines = mine.length ? mine.map(function(t){
+        var isCredit = t.to === b.name;
+        var who = isCredit ? ("از " + t.from) : ("به " + t.to);
+        var lineCls = (isCredit ? "credit" : "debit") + (t.paid ? " paid" : "");
+        
+        var carriedBadge = t.carried ? '<span class="badge-carried" title="شامل مانده ماه‌های قبل">مانده از قبل</span>' : '';
+        
+        var descTitle = (t.descriptions && t.descriptions.length) ? t.descriptions.join(" + ") : "هزینه";
+        var descBadge = '<span class="desc-badge" title="' + escapeHtml(descTitle) + '">' + escapeHtml(descTitle) + '</span>';
+        var nettedBadge = t.netted ? '<span class="desc-badge" title="بدهی دو طرف با هم تهاتر شده است">تهاتر</span>' : '';
+
+        var idx = settleIndex.push(t) - 1;
+        var meta = (t.paid && t.sid && paidNotes[t.sid]) ? paidNotes[t.sid] : null;
+        var noteLine = (meta && meta.note)
+          ? '<div class="detail-note">' + escapeHtml(meta.note) + (meta.by ? '<span class="by">— ' + escapeHtml(meta.by) + '</span>' : '') + '</div>'
+          : '';
+
+        return '<div class="detail-line ' + lineCls + '">' +
+          '<div class="detail-line-right">' +
+            '<span class="who">' + escapeHtml(who) + '</span>' +
+            descBadge +
+            nettedBadge +
+            carriedBadge +
+          '</div>' +
+          '<span class="amt" title="' + (t.paid ? 'ویرایش / لغو تسویه' : 'ثبت تسویه') + '" onclick="openSettleModal(' + idx + ', event)">' + 
+            fmt(t.amount) + 
+          '</span>' +
+          noteLine +
+        '</div>';
+      }).join("") : '<div class="empty-note">ناترازی در این ماه وجود ندارد.</div>';
+
+      return '<div class="bal-item ' + cls + '">' +
+          '<div class="bal-head" data-name="' + escapeHtml(b.name) + '" onclick="toggleExpand(this)">' +
+            '<span class="bal-name">' + escapeHtml(b.name) + 
+              '<span class="bal-chevron' + (isOpen ? ' open' : '') + '">▾</span>' +
+            '</span>' +
+            '<span class="bal-amount ' + amtCls + '">' + amtText + '</span>' +
+          '</div>' +
+          (isOpen ? '<div class="bal-detail"><div class="bal-detail-label">ریز بدهی / بستانکاری:</div>' + detailLines + '</div>' : '') +
+        '</div>';
+    }).join("");
+
+    return items || '<div class="empty-note">هیچ ترازی یافت نشد.</div>';
+  }
+
+  function render(){
+    var app = document.getElementById("app");
+
+    var oldScrollEl = document.querySelector(".scroll-content");
+    var currentScrollTop = oldScrollEl ? oldScrollEl.scrollTop : 0;
+
+    var admin = isAdmin();
+    var adminBadge = admin ? '<span class="admin-indicator">admin mode</span>' : '';
+    var meNow = getMe();
+    var meChip = (!admin && meNow) ? '<span class="admin-indicator">' + escapeHtml(meNow.name) + '</span>' : '';
+
+    var errBanner = connError ? '<div class="banner">ارتباط با سرور قطع شده است.</div>' : "";
+    var topBar = '<div class="top-bar">' +
+        '<div class="brand-badge">FinBin</div>' +
+        adminBadge +
+        meChip +
+      '</div>';
+
+    if(people.length === 0){
+      app.innerHTML = '<div class="shell">' + topBar + errBanner +
+        '<div class="empty-note">ابتدا افراد گروه را از دکمه «افراد» اضافه کنید.</div>' +
+        '<div class="bottom-actions"><button class="people-btn" onclick="openPeopleModal()">+ افراد</button></div>' +
+        buildPeopleModal() + '</div>';
+      return;
+    }
+
+    var monthNav = '<div class="month-nav">' +
+        '<button onclick="prevMonth()">‹</button>' +
+        '<span class="label">' + monthLabel(selectedMonth) + '</span>' +
+        '<button onclick="nextMonth()">›</button>' +
+      '</div>';
+
+    var tabSwitch = '<div class="tab-switch">' +
+        '<button class="' + (activeTab==='expenses'?'active':'') + '" onclick="setTab(\'expenses\')">هزینه</button>' +
+        '<button class="' + (activeTab==='balance'?'active':'') + '" onclick="setTab(\'balance\')">تراز</button>' +
+      '</div>';
+
+    var listContent = activeTab === "balance" ? buildBalanceTab() : buildExpensesTab();
+    var fabButton = '<button class="fab" onclick="openExpenseModal()">ثبت هزینه جدید</button>';
+
+    app.innerHTML = '<div class="shell">' +
+      topBar +
+      errBanner +
+      monthNav +
+      tabSwitch +
+      '<div class="scroll-content">' + listContent + '</div>' +
+      '<div class="bottom-actions">' +
+        fabButton +
+        '<button class="people-btn" onclick="openPeopleModal()">افراد</button>' +
+      '</div>' +
+      buildPeopleModal() +
+      buildExpenseModal() +
+      buildSettleModal() +
+      buildIdentityModal() +
+    '</div>';
+
+    var newScrollEl = document.querySelector(".scroll-content");
+    if(newScrollEl) {
+      newScrollEl.scrollTop = currentScrollTop;
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", function(){
+    loadState(false);
+  });
+})();
+</script>
+</body>
+</html>

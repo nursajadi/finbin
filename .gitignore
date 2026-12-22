@@ -1,0 +1,8 @@
+node_modules/
+data.json
+data.json.bak
+data.json.tmp
+data.corrupt-*.json
+*.bak
+.env
+.DS_Store

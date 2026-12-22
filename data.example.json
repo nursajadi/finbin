@@ -1,0 +1,12 @@
+{
+  "people": [
+    { "id": "p1", "name": "علی", "cardNumber": "6037000000000000", "createdAt": 1700000000000 },
+    { "id": "p2", "name": "sara", "cardNumber": "", "createdAt": 1700000000000 }
+  ],
+  "expenses": [
+    { "id": "e1", "description": "خرید مشترک", "amount": 300000, "payer": "علی",
+      "participants": ["علی", "sara"], "date": "1403-01-15", "createdAt": 1700000000000 }
+  ],
+  "paid": {},
+  "paidNotes": {}
+}
