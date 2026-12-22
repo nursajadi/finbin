@@ -58,5 +58,14 @@ http://localhost:3000/?admin=یک-رمز-قوی
 - هرگز `data.json` و `.env` را commit نکنید (در `.gitignore` هستند).
 - فونت Vazirmatn از Google Fonts بارگذاری می‌شود؛ برای محیط آفلاین فونت را محلی کنید.
 
+## کلمات کلیدی | Keywords
+
+**فارسی:** دنگ‌، حساب، تقسیم هزینه، خرج مشترک، حساب‌کتاب هم‌اتاقی، تسویه حساب، تراز، طلبکار، بستانکار، بدهی و طلب، تقسیم خرج بین دوستان، مدیریت هزینه گروهی، تاریخ شمسی، راست‌چین
+
+**English:**  expense manager, expense splitter, shared expenses, split bills, roommate expenses, debt tracker, settle up, group expenses, Splitwise alternative, Persian, Farsi, RTL, Jalali calendar, Node.js, Express, self-hosted, JSON storage
+
+
+
+
 ## مجوز
 MIT — فایل [LICENSE](LICENSE)
